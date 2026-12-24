@@ -1,3 +1,4 @@
+#if DEVTOOLS   // left out of the normal app, so other programs cannot use it to drive TrackDeck
 import SwiftUI
 
 /// `TrackDeck --selftest`, `--hardwaretest`, `--snapshot <folder>` `--showcase`, `--popuptest <folder>` and `--icon <png>`; used by build.sh and for checking changes.
@@ -267,3 +268,4 @@ private struct Icon: View {
         }.frame(width: 824, height: 824).padding(100)
     }
 }
+#endif

@@ -11,7 +11,7 @@ Hold ⌘ and your Mac's trackpad becomes a control surface.
 | Swipe down with three fingers | Screenshot of the whole screen |
 | Swipe down with two fingers | Screenshot of an area you drag out |
 
-Buttons, circles and swipes show a small Liquid Glass pop-up below the camera. It follows light and dark mode,
+Buttons, circles and swipes show a small pop-up below the camera, in the same clear Liquid Glass as the Mac's sliders. It follows light and dark mode,
 your accent colour and the Liquid Glass slider in System Settings > Appearance. Volume and brightness show the
 Mac's own sliders. Shortcuts such as ⌘C and ⌘Tab keep working: any key press switches the surface off.
 
@@ -45,13 +45,16 @@ tccutil reset Accessibility local.trackdeck
 To keep the permission across builds, create a self-signed code signing certificate named `TrackDeck Local Signing`
 (Keychain Access > Certificate Assistant > Create a Certificate); `build.sh` uses it when it is there.
 
-`TrackDeck.app/Contents/MacOS/TrackDeck --selftest` runs the checks. `--hardwaretest` briefly changes the real volume,
-mute and brightness.
+`./test.sh` runs the checks. `./test.sh --hardwaretest` briefly changes the real volume, mute and brightness.
 
 ## Good to know
 
-macOS has no public way to read the whole trackpad, set brightness or send media commands, so TrackDeck uses private
-frameworks for those. A macOS update could break them, and the app cannot go on the App Store.
+macOS has no public way to read the whole trackpad, set brightness, send media commands or draw the clear glass of its
+own sliders, so TrackDeck uses private frameworks for those. A macOS update could break them, and the app cannot go on the App Store.
+
+It makes no network connections and does not record typing: it only checks when a key was last pressed, to tell a
+shortcut from a held ⌘. The app is signed with the hardened runtime, so other programs cannot load code into it and
+use its Accessibility permission.
 
 ## Licence
 

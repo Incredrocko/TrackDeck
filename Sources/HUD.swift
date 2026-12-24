@@ -10,7 +10,7 @@ enum Palette {
 /// The Liquid Glass slider in System Settings > Appearance: 0 is clear, 1 is fully tinted.
 /// Glass reads it when an app starts; this makes a running app pick up a change too.
 enum GlassSetting {
-    private static var amount: Double { UserDefaults.standard.double(forKey: "NSGlassTintAmount") }
+    static var amount: Double { UserDefaults.standard.double(forKey: "NSGlassTintAmount") }
     private static var last = amount
 
     static func refresh() {
@@ -20,15 +20,54 @@ enum GlassSetting {
     }
 }
 
-extension View {
-    /// The system's Liquid Glass, which follows light and dark mode by itself. Older systems get a blurred panel.
-    @ViewBuilder func glassCard(_ radius: CGFloat) -> some View {
+/// The clear glass of the Mac's own volume and brightness sliders: hardly any blur, edges that bend what is behind.
+/// macOS offers it only privately, so `isAvailable` says whether this version still has it.
+@available(macOS 26, *)
+private struct ClearGlass: NSViewRepresentable {
+    let radius: CGFloat
+    private static let setVariant = NSSelectorFromString("set_variant:")
+    static var isAvailable: Bool { NSGlassEffectView.instancesRespond(to: setVariant) }
+
+    func makeNSView(context: Context) -> NSGlassEffectView {
+        let v = NSGlassEffectView()
+        v.cornerRadius = radius
+        typealias Setter = @convention(c) (NSObject, Selector, Int) -> Void
+        if Self.isAvailable { unsafeBitCast(v.method(for: Self.setVariant), to: Setter.self)(v, Self.setVariant, 11) }
+        return v
+    }
+    func updateNSView(_ v: NSGlassEffectView, context: Context) {}
+}
+
+private struct GlassCard: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if #available(macOS 26, *) {
-            glassEffect(.regular, in: shape)
+            if ClearGlass.isAvailable, !reduceTransparency {
+                let base = scheme == .dark ? Color(white: 0.12) : Color.white
+                content
+                    .shadow(color: base.opacity(0.55), radius: 5)   // keeps text readable over busy windows
+                    .background(shape.fill(base.opacity(0.85 * GlassSetting.amount)))
+                    .background(ClearGlass(radius: radius))
+            } else {
+                content.glassEffect(.regular, in: shape)
+            }
         } else {
-            background(.regularMaterial, in: shape).overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
+            content.background(.regularMaterial, in: shape).overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
         }
+    }
+}
+
+extension View {
+    /// Liquid Glass that follows light and dark mode and the Liquid Glass slider. Older systems get a blurred panel.
+    func glassCard(_ radius: CGFloat) -> some View { modifier(GlassCard(radius: radius)) }
+
+    /// A soft patch behind small text, which clear glass alone would leave tangled with the window underneath.
+    func haze(_ visible: Bool = true) -> some View {
+        background(Capsule().fill(Color(nsColor: .windowBackgroundColor).opacity(visible ? 0.7 : 0)).padding(-5).blur(radius: 7))
     }
 }
 
@@ -75,6 +114,7 @@ struct HUD: View {
             Image(systemName: b.symbol).font(.system(size: 15, weight: .semibold))
             Text(b.title).font(.system(size: 11, weight: .medium))
         }
+        .haze(!on)
         .foregroundStyle(on ? Color.white : Color.primary)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 9).fill(on ? Palette.accent : Palette.tile))

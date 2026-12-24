@@ -97,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             preview()
             if !AXIsProcessTrusted() { askAccess() }
         }
+#if DEVTOOLS
         if let i = CommandLine.arguments.firstIndex(of: "--slidertest"), i + 1 < CommandLine.arguments.count {
             DevTools.sliderTest(CommandLine.arguments[i + 1])
         }
@@ -107,6 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 for down in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)?.post(tap: .cghidEventTap) }
             }
         } }
+#endif
     }
 
     /// Opening the app again while it is already running.
@@ -310,7 +312,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
+#if DEVTOOLS
 if MainActor.assumeIsolated({ DevTools.run(CommandLine.arguments) }) { exit(DevTools.failures == 0 ? 0 : 1) }
+#endif
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()

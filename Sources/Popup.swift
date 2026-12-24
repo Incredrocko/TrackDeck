@@ -104,19 +104,21 @@ struct PopupView: View {
                         .scaleEffect(x: ring < 0 ? -1 : 1)
                 }
                 if let i = event.appIcon {
-                    Image(nsImage: i).resizable().frame(width: 58, height: 58)
+                    Image(nsImage: i).resizable().frame(width: 52, height: 52)
                 } else {
                     Image(systemName: event.symbol)
-                        .font(.system(size: event.ring == nil ? 54 : 34, weight: .medium))
+                        .font(.system(size: event.ring == nil ? 52 : 31, weight: .medium))
                         .symbolRenderingMode(event.symbol.contains("slash") ? .monochrome : .hierarchical)   // else the speaker fades behind its slash
                         .symbolEffect(.bounce, value: progress.value)
                 }
             }
-            .frame(width: 86, height: 86)
-            .padding(.top, 20)
+            .frame(width: 78, height: 78)
+            .padding(.top, 22)
             Spacer(minLength: 0)
             Text(event.title).font(.system(size: 14, weight: .semibold))
-                .lineLimit(1).truncationMode(.tail).padding(.horizontal, 12).padding(.bottom, 17)
+                .lineLimit(1).truncationMode(.tail)
+                .haze()
+                .padding(.horizontal, 14).padding(.bottom, 30)   // above the edge, where the glass bends the background
         }
         .foregroundStyle(.primary)
         .frame(width: Popup.size, height: Popup.size)
