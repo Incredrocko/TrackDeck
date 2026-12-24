@@ -52,3 +52,7 @@ mute and brightness.
 
 macOS has no public way to read the whole trackpad, set brightness or send media commands, so TrackDeck uses private
 frameworks for those. A macOS update could break them, and the app cannot go on the App Store.
+
+## Licence
+
+[MIT](LICENSE)
